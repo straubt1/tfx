@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/go-viper/encoding/hcl"
 
@@ -41,6 +42,36 @@ var (
 		}
 	}
 )
+
+// envAliases maps Viper keys to their documented environment variables.
+var envAliases = map[string]string{
+	"hostname":        "TFE_HOSTNAME",
+	"organization":    "TFE_ORGANIZATION",
+	"token":           "TFE_TOKEN",
+	"profile":         "TFX_PROFILE",
+	"ssl_skip_verify": "TFE_SSL_SKIP_VERIFY",
+}
+
+// envAliasReplacer redirects AutomaticEnv's bare-name lookup (e.g. HOSTNAME)
+// to the documented alias (e.g. TFE_HOSTNAME) when the alias is set. Viper
+// checks AutomaticEnv before BindEnv, so without this a HOSTNAME set by Docker
+// or the shell would win over TFE_HOSTNAME. The bare name is still used when
+// the alias is unset.
+type envAliasReplacer struct{}
+
+func (envAliasReplacer) Replace(name string) string {
+	if alias, ok := envAliases[strings.ToLower(name)]; ok && os.Getenv(alias) != "" {
+		return alias
+	}
+	return name
+}
+
+// configureEnv makes Viper read any key from its uppercase environment
+// variable, preferring the aliases in envAliases over the bare names.
+func configureEnv() {
+	viper.AutomaticEnv()
+	viper.SetOptions(viper.EnvKeyReplacer(envAliasReplacer{}))
+}
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
@@ -114,11 +145,9 @@ func init() {
 	rootCmd.PersistentFlags().BoolP("json", "j", false, "Will output command results as JSON.")
 
 	// ENV aliases
-	viper.BindEnv("hostname", "TFE_HOSTNAME")
-	viper.BindEnv("organization", "TFE_ORGANIZATION")
-	viper.BindEnv("token", "TFE_TOKEN")
-	viper.BindEnv("profile", "TFX_PROFILE")
-	viper.BindEnv("ssl_skip_verify", "TFE_SSL_SKIP_VERIFY")
+	for key, env := range envAliases {
+		viper.BindEnv(key, env)
+	}
 
 	// Hidden flag for VHS tape recording
 	rootCmd.Flags().String("tape", "", "Record TUI input to a .tape file for VHS (e.g. debug/demo.tape)")
@@ -161,7 +190,7 @@ func initConfig() {
 	viper.SetOptions(viper.WithCodecRegistry(codecRegistry))
 
 	// read in environment variables that match
-	viper.AutomaticEnv()
+	configureEnv()
 
 	// If a config file is found, read it in.
 	if err := viper.ReadInConfig(); err != nil {
