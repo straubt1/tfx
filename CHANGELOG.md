@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Upgraded Go to 1.27.4 and refreshed module dependencies
 
+**Fixed**
+
+* `TFE_HOSTNAME`, `TFE_TOKEN`, and `TFE_ORGANIZATION` now take precedence over bare `HOSTNAME`, `TOKEN`, and `ORGANIZATION` environment variables (Docker sets `HOSTNAME` in every container)
+
 ## [v0.4.1] - 2026-08-18
 
 **Added**
