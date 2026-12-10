@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Upgraded Go to 1.27.4 and refreshed module dependencies
 
+**Fixed**
+
+* `tfx workspace state-version create` failed on every state file with `failed to read state file: EOF`
+
 ## [v0.4.1] - 2026-08-18
 
 **Added**

@@ -4,7 +4,6 @@
 package data
 
 import (
-	"bufio"
 	"crypto/md5"
 	"encoding/base64"
 	"encoding/json"
@@ -74,13 +73,7 @@ func CreateStateVersionFromFile(c *client.TfxClient, orgName, workspaceName, fil
 	}
 
 	// Read file
-	f, err := os.Open(filename)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to open state file")
-	}
-	defer f.Close()
-	reader := bufio.NewReader(f)
-	content, err := ioReadAll(reader)
+	content, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to read state file")
 	}
@@ -175,9 +168,4 @@ func updateStateFile(stateContents string, newSerial int64, lineage string) (*tf
 		State:   tfe.String(encoded),
 	}
 	return &svCreateOpts, nil
-}
-
-// ioReadAll isolates ioutil.ReadAll deprecation concerns
-func ioReadAll(r *bufio.Reader) ([]byte, error) {
-	return r.ReadBytes(0)
 }
