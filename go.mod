@@ -8,7 +8,7 @@ require (
 	code.cloudfoundry.org/bytefmt v0.98.0
 	github.com/araddon/dateparse v0.0.0-20210429162001-6b43995a97de
 	github.com/briandowns/spinner v1.23.2
-	github.com/charmbracelet/x/ansi v0.11.9
+	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/coreos/go-semver v0.3.1
 	github.com/dustin/go-humanize v1.1.0
 	github.com/epilande/go-devicons v0.0.0-20250505162540-0661cab71a28
